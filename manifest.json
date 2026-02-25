@@ -1,0 +1,48 @@
+{
+  "id": "3ee1a12c",
+  "name": "Resizer",
+  "version": "2.0.0",
+  "main": "index.html",
+  "manifestVersion": 5,
+  "icons": [
+    {
+      "width": 24,
+      "height": 24,
+      "path": "icons/pluginList.png",
+      "scale": [1, 2],
+      "theme": ["all"],
+      "species": ["pluginList"]
+    }
+  ],
+  "host": [
+    {
+      "app": "PS",
+      "minVersion": "23.0.0"
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "fullAccess"
+  },
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "exporterPanel",
+      "label": "Resizer",
+      "minimumSize": { "width": 180, "height": 400 },
+      "maximumSize": { "width": 2000, "height": 1200 },
+      "preferredDockedSize": { "width": 350, "height": 580 },
+      "preferredFloatingSize": { "width": 660, "height": 660 },
+      "icons": [
+        {
+          "width": 23,
+          "height": 23,
+          "path": "icons/toolbar.png",
+          "scale": [1, 2],
+          "theme": ["all"],
+          "species": ["toolbar"]
+        }
+      ],
+      "flyoutMenu": true
+    }
+  ]
+}

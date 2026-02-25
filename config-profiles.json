@@ -1,0 +1,809 @@
+{
+  "version": 2,
+  "profiles": [
+    {
+      "id": "perfil_1771083444450_fc7k",
+      "label": "GALERIA SITE  -  1308 x 1636 px",
+      "subProfiles": [
+        {
+          "id": "p_1771094000645_geo1",
+          "label": "LATA GRANDE",
+          "padding": 0,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "scaleMode": "manual",
+          "scaleValue": 95.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 4,
+          "offsetY": 31,
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 1308,
+              "height": 1636
+            }
+          ],
+          "dpi": 72
+        },
+        {
+          "id": "p_1771101947455_sw34",
+          "label": "LATA MÉDIA",
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 102.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 70,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 1308,
+              "height": 1636
+            }
+          ],
+          "dpi": 72
+        },
+        {
+          "id": "p_1771102004182_2r2k",
+          "label": "LATA PEQUENA",
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 142,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 198,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 1308,
+              "height": 1636
+            }
+          ],
+          "dpi": 72
+        },
+        {
+          "id": "p_1771102025102_g0ub",
+          "label": "SACHÊ",
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 107.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 2,
+          "offsetY": 64,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 1308,
+              "height": 1636
+            }
+          ],
+          "dpi": 72
+        },
+        {
+          "id": "p_1771102037074_hbjy",
+          "label": "BOX",
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 126.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": -24,
+          "offsetY": 2,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 1308,
+              "height": 1636
+            }
+          ],
+          "dpi": 72
+        },
+        {
+          "id": "p_1771102048460_sdj1",
+          "label": "DISPLAY",
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 118,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": -30,
+          "offsetY": 40,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 1308,
+              "height": 1636
+            }
+          ],
+          "dpi": 72
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771106012662_zpju",
+      "label": "HUB  -  2000 px / 1000 px / 570 px / 176 px",
+      "subProfiles": [
+        {
+          "id": "p_1771106012662_dngg",
+          "label": "LATA GRANDE",
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 101.2,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            },
+            {
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "width": 570,
+              "height": 570
+            },
+            {
+              "width": 176,
+              "height": 176
+            }
+          ],
+          "dpi": 72
+        },
+        {
+          "id": "p_1771366098611_5023",
+          "label": "LATA MÉDIA",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            },
+            {
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "width": 570,
+              "height": 570
+            },
+            {
+              "width": 176,
+              "height": 176
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 112,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": -2,
+          "offsetY": 63,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO"
+        },
+        {
+          "id": "p_1771367064420_b5hn",
+          "label": "LATA PEQUENA",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            },
+            {
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "width": 570,
+              "height": 570
+            },
+            {
+              "width": 176,
+              "height": 176
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 153,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 210,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO"
+        },
+        {
+          "id": "p_1771369579365_gfod",
+          "label": "SACHÊ",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            },
+            {
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "width": 570,
+              "height": 570
+            },
+            {
+              "width": 176,
+              "height": 176
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 113,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 5,
+          "offsetY": 60,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO"
+        },
+        {
+          "id": "p_1771371279855_eqpr",
+          "label": "BOX",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            },
+            {
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "width": 570,
+              "height": 570
+            },
+            {
+              "width": 176,
+              "height": 176
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 110.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 5,
+          "offsetY": -20,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO"
+        },
+        {
+          "id": "p_1771371837438_xslu",
+          "label": "DISPLAY",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            },
+            {
+              "width": 1000,
+              "height": 1000
+            },
+            {
+              "width": 570,
+              "height": 570
+            },
+            {
+              "width": 176,
+              "height": 176
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "F8F8F8",
+          "productKnownLayers": "PRODUTO, REFLEXO",
+          "productActiveLayers": "PRODUTO, REFLEXO",
+          "scaleMode": "manual",
+          "scaleValue": 99.23,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 65,
+          "knownLayers": "PRODUTO, REFLEXO",
+          "visibleLayers": "PRODUTO, REFLEXO"
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771110527261_xg8z",
+      "label": "IFOOD",
+      "subProfiles": [
+        {
+          "id": "p_1771110527261_iqg4",
+          "label": "Padrao",
+          "resolutions": [
+            {
+              "width": 1000,
+              "height": 1000
+            }
+          ],
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 100,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "knownLayers": "PRODUTO, CENARIO, FUNDO",
+          "visibleLayers": "PRODUTO"
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771110541374_41iy",
+      "label": "AMAZON",
+      "subProfiles": [
+        {
+          "id": "p_1771110541374_kpb1",
+          "label": "LATA GRANDE",
+          "resolutions": [
+            {
+              "width": 2000,
+              "height": 2000
+            }
+          ],
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 107.3,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 30,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO",
+          "dpi": 72
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771110553817_o1zr",
+      "label": "TIK TOK",
+      "subProfiles": [
+        {
+          "id": "p_1771110553817_xzsp",
+          "label": "Padrao",
+          "resolutions": [
+            {
+              "width": 1000,
+              "height": 1000
+            }
+          ],
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 100,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "knownLayers": "PRODUTO, CENARIO, FUNDO",
+          "visibleLayers": "PRODUTO"
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771110567793_deqq",
+      "label": "MERCADO LIVRE",
+      "subProfiles": [
+        {
+          "id": "p_1771110567793_f22y",
+          "label": "LATA GRANDE",
+          "resolutions": [
+            {
+              "width": 1200,
+              "height": 1200
+            }
+          ],
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 107.3,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 30,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO",
+          "dpi": 72
+        },
+        {
+          "id": "p_1771376231275_i23i",
+          "label": "LATA MÉDIA",
+          "resolutions": [
+            {
+              "width": 1200,
+              "height": 1200
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 121,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 49,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO"
+        },
+        {
+          "id": "p_1771376535812_5883",
+          "label": "LATA PEQUENA",
+          "resolutions": [
+            {
+              "width": 1200,
+              "height": 1200
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 182,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 73,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO"
+        },
+        {
+          "id": "p_1771376894651_nw2q",
+          "label": "SACHÊ",
+          "resolutions": [
+            {
+              "width": 1200,
+              "height": 1200
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 135.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": -70,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO"
+        },
+        {
+          "id": "p_1771377099198_zpnq",
+          "label": "BOX",
+          "resolutions": [
+            {
+              "width": 1200,
+              "height": 1200
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 150,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": -95,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO"
+        },
+        {
+          "id": "p_1771377429539_9jw0",
+          "label": "DISPLAY",
+          "resolutions": [
+            {
+              "width": 1200,
+              "height": 1200
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "solid",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 108,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 80,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO"
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771110612689_9zny",
+      "label": "EMAIL TRANSACIONAL",
+      "subProfiles": [
+        {
+          "id": "p_1771110612689_valm",
+          "label": "LATA GRANDE",
+          "resolutions": [
+            {
+              "width": 150,
+              "height": 150
+            }
+          ],
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO, DARK",
+          "productActiveLayers": "PRODUTO, DARK",
+          "scaleMode": "manual",
+          "scaleValue": 102.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "knownLayers": "PRODUTO, DARK",
+          "visibleLayers": "PRODUTO, DARK",
+          "dpi": 72
+        },
+        {
+          "id": "p_1771372778047_l2n2",
+          "label": "LATA MÉDIA",
+          "resolutions": [
+            {
+              "width": 150,
+              "height": 150
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO, DARK",
+          "productActiveLayers": "PRODUTO, DARK",
+          "scaleMode": "manual",
+          "scaleValue": 112.8,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": -2,
+          "offsetY": 63,
+          "knownLayers": "PRODUTO, DARK",
+          "visibleLayers": "PRODUTO, DARK"
+        },
+        {
+          "id": "p_1771372905234_q16z",
+          "label": "LATA PEQUENA",
+          "resolutions": [
+            {
+              "width": 150,
+              "height": 150
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO, DARK",
+          "productActiveLayers": "PRODUTO, DARK",
+          "scaleMode": "manual",
+          "scaleValue": 153.8,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 205,
+          "knownLayers": "PRODUTO, DARK",
+          "visibleLayers": "PRODUTO, DARK"
+        },
+        {
+          "id": "p_1771373013295_w83v",
+          "label": "SACHÊ",
+          "resolutions": [
+            {
+              "width": 150,
+              "height": 150
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO, DARK",
+          "productActiveLayers": "PRODUTO, DARK",
+          "scaleMode": "manual",
+          "scaleValue": 113.5,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 5,
+          "offsetY": 55,
+          "knownLayers": "PRODUTO, DARK",
+          "visibleLayers": "PRODUTO, DARK"
+        },
+        {
+          "id": "p_1771373117849_8deg",
+          "label": "BOX",
+          "resolutions": [
+            {
+              "width": 150,
+              "height": 150
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO, DARK",
+          "productActiveLayers": "PRODUTO, DARK",
+          "scaleMode": "manual",
+          "scaleValue": 114,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 5,
+          "offsetY": -50,
+          "knownLayers": "PRODUTO, DARK",
+          "visibleLayers": "PRODUTO, DARK"
+        },
+        {
+          "id": "p_1771375257041_vh2n",
+          "label": "DISPLAY",
+          "resolutions": [
+            {
+              "width": 150,
+              "height": 150
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO, DARK",
+          "productActiveLayers": "PRODUTO, DARK",
+          "scaleMode": "manual",
+          "scaleValue": 101.8,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 55,
+          "knownLayers": "PRODUTO, DARK",
+          "visibleLayers": "PRODUTO, DARK"
+        }
+      ],
+      "groupId": "g_importados"
+    },
+    {
+      "id": "p_1771119707133_9hay",
+      "label": "REVENDAS",
+      "subProfiles": [
+        {
+          "id": "p_1771119707134_mq4q",
+          "label": "REVENDAS",
+          "resolutions": [
+            {
+              "width": 3938,
+              "height": 7000
+            }
+          ],
+          "dpi": 72,
+          "padding": 0,
+          "bgMode": "transparent",
+          "bgColor": "FFFFFF",
+          "productKnownLayers": "PRODUTO",
+          "productActiveLayers": "PRODUTO",
+          "scaleMode": "manual",
+          "scaleValue": 100,
+          "anchorH": "center",
+          "anchorV": "center",
+          "offsetX": 0,
+          "offsetY": 0,
+          "knownLayers": "PRODUTO",
+          "visibleLayers": "PRODUTO"
+        }
+      ],
+      "groupId": "g_importados"
+    }
+  ],
+  "groups": [
+    {
+      "id": "g_importados",
+      "label": "Importados"
+    }
+  ]
+}

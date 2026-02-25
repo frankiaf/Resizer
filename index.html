@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="panel-scroll">
+
+    <!-- ================================================
+         VIEW 1: LISTA DE PERFIS
+         ================================================ -->
+    <div id="viewList">
+      <div class="section">
+        <div class="profile-list-header">
+          <button class="btn btn-secondary profile-new-group-inline" id="btnNewGroupTop">+ Novo Grupo</button>
+        </div>
+        <div id="profileList"></div>
+        <div class="profile-list-actions">
+          <div class="btn-add-profile btn-add-group" id="btnNewGroup">+ Novo Grupo</div>
+          <div class="btn-add-profile" id="btnNewProfile">+ Novo Perfil</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================
+         VIEW 2: SUB-PERFIS DO PERFIL
+         ================================================ -->
+    <div id="viewSubList" style="display:none;">
+      <div class="config-header">
+        <button class="btn-back" id="btnBackToList" title="Voltar"></button>
+        <!-- <span class="config-header-title" id="subListTitle">Sub-perfis</span> -->
+      </div>
+
+      <div class="section">
+        <!-- <div class="section-title">Variantes</div> -->
+        <div id="subProfileList"></div>
+        <div class="btn-add-profile" id="btnNewSub">+ Nova Variante</div>
+      </div>
+
+      <div class="section">
+        <div class="action-bar-vertical">
+          <button class="btn btn-secondary" id="btnRenameProfile">Renomear Perfil</button>
+          <button class="btn btn-danger" id="btnDeleteProfile">Excluir Perfil</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================
+         VIEW 3: CONFIGURACAO DO SUB-PERFIL
+         ================================================ -->
+    <div id="viewConfig" style="display:none;">
+      <div class="config-header config-header-sticky">
+        <button class="btn-back" id="btnBackToSubs" title="Voltar"></button>
+        <!-- <span class="config-header-title" id="configTitle">Configuracoes</span> -->
+      </div>
+
+      <div class="config-page">
+        <div class="config-block">
+          
+
+          <div class="form-row">
+            <label for="inputName">Nome da Variante</label>
+            <input type="text" id="inputName" placeholder="Ex: Lata, Box, Sache..." />
+          </div>
+        </div>
+
+      
+
+        <div class="config-block">
+          <div class="form-row">
+            <label>Dimensões (px)</label>
+            <div class="resolution-list" id="resolutionList"></div>
+            <div class="btn-add-resolution" id="btnAddResolution">+ Nova Resolução</div>
+          </div>
+        </div>
+
+      
+
+        <div class="config-block">
+          <div class="form-row">
+            <label for="inputDpi">DPI</label>
+            <input type="number" id="inputDpi" min="1" max="1200" placeholder="72" />
+          </div>
+        </div>
+
+      
+
+        <div class="config-block">
+          <div class="form-row scale-row">
+            <div class="field-label">Escala do Produto</div>
+            <div class="input-with-unit">
+              <input type="text" id="inputScaleValue" placeholder="100" inputmode="decimal" />
+              <span class="field-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+      
+
+        <div class="config-block">
+          <div class="form-row">
+            <label>Background</label>
+            <div class="bg-color-row">
+              <div class="color-preview" id="colorPreview"></div>
+              <input type="text" id="inputBgColor" maxlength="6" placeholder="FFFFFF" spellcheck="false" />
+              <label class="checkbox-transparent">
+                <input type="checkbox" id="chkTransparent" />
+                <span>Backgroung transparente</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+      
+
+        <div class="config-block">
+          <div class="form-row">
+            <label>Posição do Produto</label>
+            <div class="position-control">
+              <div class="anchor-grid" id="anchorGrid">
+                <button class="anchor-dot" data-h="left" data-v="top" title="Superior esquerdo"></button>
+                <button class="anchor-dot" data-h="center" data-v="top" title="Superior centro"></button>
+                <button class="anchor-dot" data-h="right" data-v="top" title="Superior direito"></button>
+                <button class="anchor-dot" data-h="left" data-v="center" title="Centro esquerdo"></button>
+                <button class="anchor-dot active" data-h="center" data-v="center" title="Centro"></button>
+                <button class="anchor-dot" data-h="right" data-v="center" title="Centro direito"></button>
+                <button class="anchor-dot" data-h="left" data-v="bottom" title="Inferior esquerdo"></button>
+                <button class="anchor-dot" data-h="center" data-v="bottom" title="Inferior centro"></button>
+                <button class="anchor-dot" data-h="right" data-v="bottom" title="Inferior direito"></button>
+              </div>
+
+              <div class="offset-inputs">
+                <div class="offset-field">
+                  <label for="inputOffsetX">X</label>
+                  <input type="number" id="inputOffsetX" value="0" placeholder="0" />
+                  <span class="offset-unit">px</span>
+                </div>
+                <div class="offset-field">
+                  <label for="inputOffsetY">Y</label>
+                  <input type="number" id="inputOffsetY" value="0" placeholder="0" />
+                  <span class="offset-unit">px</span>
+                </div>
+              </div>
+            </div>
+           
+          </div>
+        </div>
+
+        <div class="config-block layers-section">
+         
+
+          <div class="layers-header">
+            <label>Lista de Camadas</label>
+            <!-- <button class="layers-clear" id="btnClearLayers" title="Remover todas as camadas">Limpar tudo</button> -->
+          </div>
+
+          <div class="chip-container" id="chipContainer"></div>
+
+          <div class="chip-add-row">
+            <input type="text" id="inputNewLayer" placeholder="Nome da camada..." />
+            <button class="btn btn-secondary" id="btnAddLayer">+</button>
+          </div>
+
+    
+        </div>
+
+        <div class="config-block layers-section">
+          <div class="layers-header">
+            <label>Tags do Produto</label>
+          </div>
+
+          <div class="chip-container" id="productTagContainer"></div>
+
+          <div class="chip-add-row">
+            <input type="text" id="inputNewProductTag" placeholder="Digite uma tag..." />
+            <button class="btn btn-secondary" id="btnAddProductTag">+</button>
+          </div>
+          <div class="product-tag-suggestions" id="productTagSuggestions" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div class="config-actions-sticky">
+        <div class="action-bar">
+          <button class="btn btn-primary" id="btnSave">Salvar</button>
+          <button class="btn btn-danger" id="btnDeleteSub">Excluir Variante</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panel-scroll -->
+
+  <!-- ====================================================
+       OVERLAY DE EXPORTACAO (checkboxes dos sub-perfis)
+       ==================================================== -->
+  <div class="export-overlay" id="exportOverlay" style="display:none;">
+    <div class="export-modal">
+      <button class="export-modal-close" id="btnExportClose" title="Fechar" aria-label="Fechar"></button>
+      <div class="export-check-list-wrap">
+        <div id="exportCheckList"></div>
+      </div>
+      <div class="export-modal-actions">
+        <button class="btn btn-primary" id="btnExportSelected">Exportar Selecionados</button>
+        <button class="btn btn-secondary" id="btnExportCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="export-overlay" id="batchExportOverlay" style="display:none;">
+    <div class="export-modal batch-export-modal">
+      <button class="export-modal-close" id="btnBatchExportClose" title="Fechar" aria-label="Fechar"></button>
+      <div class="batch-export-toolbar">
+        <div class="batch-export-filter-row">
+          <label for="batchExportTagFilter">Filtrar por tag do produto</label>
+          <input type="text" id="batchExportTagFilter" placeholder="Ex: LATA GRANDE" spellcheck="false" />
+          <div class="batch-export-name-error" id="batchExportNameError"></div>
+          <div class="product-tag-suggestions" id="batchExportTagSuggestions" style="display:none;"></div>
+        </div>
+        <div class="batch-export-toolbar-actions">
+          <button class="btn btn-secondary" id="btnBatchSelectAll">Selecionar Variantes</button>
+          <button class="btn btn-secondary" id="btnBatchClearAll">Limpar Variantes</button>
+        </div>
+      </div>
+      <div class="batch-export-list-wrap">
+        <div class="batch-export-list" id="batchExportProfileList"></div>
+      </div>
+      <div class="export-modal-actions">
+        <button class="btn btn-primary" id="btnBatchExportSelected">Exportar</button>
+        <button class="btn btn-secondary" id="btnBatchExportCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-overlay" id="confirmOverlay" style="display:none;">
+    <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="confirm-title" id="confirmTitle">Confirmar exclusão</div>
+      <div class="confirm-message" id="confirmMessage">Tem certeza que deseja excluir?</div>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="btnConfirmCancel">Cancelar</button>
+        <button class="btn btn-danger" id="btnConfirmDelete">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="processing-overlay" id="processingOverlay" style="display:none;">
+    <div class="processing-card" role="status" aria-live="polite">
+      <div class="processing-spinner" id="processingSpinner" aria-hidden="true">
+        <svg class="processing-spinner-svg" viewBox="0 0 56 56" focusable="false" aria-hidden="true">
+          <circle class="processing-spinner-track" cx="28" cy="28" r="23"></circle>
+          <circle class="processing-spinner-ring" id="processingSpinnerRing" cx="28" cy="28" r="23"></circle>
+        </svg>
+        <span class="processing-spinner-value" id="processingSpinnerValue">0%</span>
+      </div>
+      <div class="processing-title">Exportando imagens...</div>
+      <div class="processing-message" id="processingOverlayText">Preparando exportacao...</div>
+    </div>
+  </div>
+
+  <!-- RODAPE FIXO -->
+  <div class="panel-footer">
+    <button class="btn-process btn-process-batch" id="btnProcessBatch">Exportar imagens</button>
+    <div class="status" id="statusMsg"></div>
+    <div class="status-version" id="statusVersion"></div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
