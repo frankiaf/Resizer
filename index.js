@@ -40,7 +40,8 @@ function defaultSubProfile(label) {
     offsetX: 0, offsetY: 0,
     knownLayers: "PRODUTO, CENARIO, FUNDO",
     visibleLayers: "PRODUTO",
-    productTags: ""
+    productTags: "",
+    locked: false
   };
 }
 
@@ -50,6 +51,7 @@ const BUNDLED_PROFILE_IDS = new Set(["mercadolivre", "instagram"]);
 function migrateSubProfile(sp) {
   if (!sp.knownLayers) sp.knownLayers = sp.visibleLayers || "PRODUTO";
   if (sp.productTags === undefined) sp.productTags = "";
+  if (sp.locked === undefined) sp.locked = false;
   if (sp.bgMode === undefined) {
     sp.bgMode = sp.whiteBackground ? "solid" : "transparent";
     sp.bgColor = "FFFFFF";
@@ -281,6 +283,7 @@ const elProductTagSuggestions = document.getElementById("productTagSuggestions")
 const elBtnSave         = document.getElementById("btnSave");
 const elBtnDeleteSub    = document.getElementById("btnDeleteSub");
 const elAnchorDots      = document.querySelectorAll(".anchor-dot");
+const elConfigLockBanner = document.getElementById("configLockBanner");
 
 // Footer + status
 const elBtnProcess = document.getElementById("btnProcess");
@@ -297,9 +300,18 @@ const elBtnExportCancel   = document.getElementById("btnExportCancel");
 const elBtnExportClose    = document.getElementById("btnExportClose");
 const elBatchExportOverlay   = document.getElementById("batchExportOverlay");
 const elBatchExportProfileList = document.getElementById("batchExportProfileList");
+const elBatchExportListWrap = elBatchExportProfileList ? elBatchExportProfileList.parentElement : null;
 const elBatchExportSummary   = document.getElementById("batchExportSummary");
 const elBatchExportTagFilter = document.getElementById("batchExportTagFilter");
 const elBatchExportTagSuggestions = document.getElementById("batchExportTagSuggestions");
+const elBatchExportVariantFilter = document.getElementById("batchExportVariantFilter");
+const elBatchExportVariantSuggestions = document.getElementById("batchExportVariantSuggestions");
+const elBatchExportTagFilterRow = elBatchExportTagSuggestions
+  ? elBatchExportTagSuggestions.parentElement
+  : null;
+const elBatchExportVariantFilterRow = elBatchExportVariantSuggestions
+  ? elBatchExportVariantSuggestions.parentElement
+  : null;
 const elBatchExportNameError = document.getElementById("batchExportNameError");
 const elBtnBatchSelectAll    = document.getElementById("btnBatchSelectAll");
 const elBtnBatchClearAll     = document.getElementById("btnBatchClearAll");
@@ -336,6 +348,9 @@ let productTagSuggestionItems = [];
 let productTagSuggestionIndex = -1;
 let batchTagFilterSuggestionItems = [];
 let batchTagFilterSuggestionIndex = -1;
+let batchVariantNameSuggestionItems = [];
+let batchVariantNameSuggestionIndex = -1;
+let lastExportTextInput = null;
 const STATUS_VISIBLE_MS = 3000;
 let isProcessingExport = false;
 let processingProgressTotal = 0;
@@ -357,6 +372,33 @@ function showView(name) {
   elViewConfig.style.display  = name === "config"  ? "block" : "none";
   // Footer so aparece na tela de lista
   elFooter.style.display = name === "list" ? "block" : "none";
+}
+
+function isSubProfileLocked(sp) {
+  return !!(sp && sp.locked);
+}
+
+function setConfigLockedState(locked) {
+  const isLocked = !!locked;
+  if (elViewConfig) {
+    elViewConfig.classList.toggle("variant-locked", isLocked);
+  }
+  if (elConfigLockBanner) {
+    elConfigLockBanner.style.display = isLocked ? "block" : "none";
+  }
+
+  if (elViewConfig) {
+    const controls = elViewConfig.querySelectorAll(
+      ".config-page input, .config-page button, .config-page select, .config-page textarea"
+    );
+    controls.forEach((control) => {
+      control.disabled = isLocked;
+    });
+  }
+
+  if (elBtnSave) {
+    elBtnSave.disabled = isLocked;
+  }
 }
 
 // ============================================================
@@ -688,12 +730,6 @@ function createProfileCard(profile, groupId) {
   const actions = document.createElement("div");
   actions.className = "profile-card-actions";
 
-  const duplicateBtn = document.createElement("button");
-  duplicateBtn.type = "button";
-  duplicateBtn.className = "profile-card-duplicate";
-  duplicateBtn.textContent = "Duplicar";
-  duplicateBtn.title = "Duplicar perfil";
-
   const menuBtn = document.createElement("button");
   menuBtn.type = "button";
   menuBtn.className = "profile-card-menu";
@@ -713,11 +749,6 @@ function createProfileCard(profile, groupId) {
     openSubList(profile.id);
   });
 
-  duplicateBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    onDuplicateProfile(profile.id);
-  });
-
   menuBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     activeProfileId = profile.id;
@@ -725,7 +756,6 @@ function createProfileCard(profile, groupId) {
     openSubList(profile.id);
   });
 
-  actions.appendChild(duplicateBtn);
   actions.appendChild(menuBtn);
 
   card.appendChild(info);
@@ -949,8 +979,11 @@ function renderSubProfileList(profile) {
   }
 
   profile.subProfiles.forEach(sp => {
+    const isLocked = isSubProfileLocked(sp);
     const card = document.createElement("div");
-    card.className = "subprofile-card" + (sp.id === activeSubProfileId ? " active" : "");
+    card.className = "subprofile-card"
+      + (sp.id === activeSubProfileId ? " active" : "")
+      + (isLocked ? " locked" : "");
 
     const info = document.createElement("div");
     info.className = "subprofile-card-info";
@@ -963,15 +996,33 @@ function renderSubProfileList(profile) {
     details.className = "subprofile-card-details";
     const bgText = sp.bgMode === "transparent" ? "transparente" : "#" + (sp.bgColor || "FFFFFF");
     const resText = (sp.resolutions || []).map(r => `${r.width}x${r.height}`).join(", ");
-    details.textContent = `${resText}px | ${bgText}`;
+    details.textContent = `${resText}px | ${bgText}${isLocked ? " | bloqueada" : ""}`;
 
     info.appendChild(nameEl);
     info.appendChild(details);
 
+    const actions = document.createElement("div");
+    actions.className = "subprofile-card-actions";
+
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "subprofile-card-lock" + (isLocked ? " locked" : "");
+    lockBtn.title = isLocked ? "Desbloquear variante" : "Bloquear variante";
+    lockBtn.textContent = isLocked ? "Bloqueado" : "Desbloqueado";
+
     const menuBtn = document.createElement("button");
+    menuBtn.type = "button";
     menuBtn.className = "profile-card-menu";
     // menuBtn.textContent = "\u2022\u2009\u2022\u2009\u2022";
-    menuBtn.title = "Editar variante";
+    menuBtn.title = isLocked ? "Variante bloqueada" : "Editar variante";
+    menuBtn.disabled = isLocked;
+
+    lockBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sp.locked = !isSubProfileLocked(sp);
+      saveProfiles(profiles);
+      renderSubProfileList(profile);
+    });
 
     menuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -979,19 +1030,23 @@ function renderSubProfileList(profile) {
     });
 
     card.addEventListener("click", (e) => {
-      if (e.target === menuBtn || menuBtn.contains(e.target)) return;
+      if (actions.contains(e.target)) return;
       activeSubProfileId = sp.id;
       renderSubProfileList(profile);
     });
 
     card.addEventListener("dblclick", (e) => {
-      if (e.target === menuBtn || menuBtn.contains(e.target)) return;
+      if (actions.contains(e.target)) return;
+      if (isLocked) return;
       activeSubProfileId = sp.id;
       openConfig(currentProfileId, sp.id);
     });
 
+    actions.appendChild(lockBtn);
+    actions.appendChild(menuBtn);
+
     card.appendChild(info);
-    card.appendChild(menuBtn);
+    card.appendChild(actions);
     elSubProfileList.appendChild(card);
   });
 }
@@ -1032,11 +1087,13 @@ function openConfig(profileId, subId) {
   renderProductTags(sp.productTags || "");
   if (elNewProductTag) elNewProductTag.value = "";
   hideProductTagSuggestions();
+  setConfigLockedState(isSubProfileLocked(sp));
 
   showView("config");
 }
 
 function closeConfigToSubs() {
+  setConfigLockedState(false);
   editingSubId = null;
   const profile = profiles.find(p => p.id === currentProfileId);
   if (profile) {
@@ -1153,6 +1210,7 @@ elChkTransparent.addEventListener("change", onBgModeChange);
 elBgColor.addEventListener("input", onBgColorInput);
 
 elColorPreview.addEventListener("click", async () => {
+  if (elViewConfig && elViewConfig.classList.contains("variant-locked")) return;
   if (elChkTransparent.checked) return;
   try {
     const currentHex = sanitizeHex(elBgColor.value) || "FFFFFF";
@@ -1442,6 +1500,59 @@ function hideProductTagSuggestions() {
   elProductTagSuggestions.innerHTML = "";
 }
 
+function resolveProductTagSuggestionFromEvent(e) {
+  if (!elProductTagSuggestions) return "";
+
+  const rawTarget = e ? e.target : null;
+  const targetEl = rawTarget && rawTarget.nodeType === 1
+    ? rawTarget
+    : (rawTarget && rawTarget.parentElement ? rawTarget.parentElement : null);
+  const directButton = targetEl && typeof targetEl.closest === "function"
+    ? targetEl.closest(".product-tag-suggestion")
+    : null;
+  if (directButton && directButton.dataset && directButton.dataset.tag) {
+    return directButton.dataset.tag;
+  }
+
+  // Fallback: quando o host reporta clique no container/borda da lista,
+  // escolhe a sugestao visualmente mais proxima no eixo vertical.
+  if (!e || typeof e.clientY !== "number") return "";
+  const containerRect = elProductTagSuggestions.getBoundingClientRect();
+  if (!containerRect || containerRect.height <= 0) return "";
+  if (e.clientY < containerRect.top || e.clientY > containerRect.bottom) return "";
+
+  const buttons = Array.from(
+    elProductTagSuggestions.querySelectorAll(".product-tag-suggestion")
+  );
+  if (buttons.length === 0) return "";
+
+  let closestButton = null;
+  let closestDistance = Number.POSITIVE_INFINITY;
+  buttons.forEach((btn) => {
+    const rect = btn.getBoundingClientRect();
+    const centerY = rect.top + (rect.height / 2);
+    const distance = Math.abs(e.clientY - centerY);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestButton = btn;
+    }
+  });
+
+  return closestButton && closestButton.dataset
+    ? (closestButton.dataset.tag || "")
+    : "";
+}
+
+function onProductTagSuggestionPointerEvent(e) {
+  if (!elProductTagSuggestions || elProductTagSuggestions.style.display === "none") return;
+  if (typeof e.button === "number" && e.button !== 0) return;
+  const tagValue = resolveProductTagSuggestionFromEvent(e);
+  if (!tagValue) return;
+  e.preventDefault();
+  e.stopPropagation();
+  applyProductTagSuggestion(tagValue);
+}
+
 function renderProductTagSuggestions() {
   if (!elProductTagSuggestions) return;
   elProductTagSuggestions.innerHTML = "";
@@ -1457,14 +1568,8 @@ function renderProductTagSuggestions() {
     btn.className = idx === productTagSuggestionIndex
       ? "product-tag-suggestion active"
       : "product-tag-suggestion";
+    btn.dataset.tag = tag;
     btn.textContent = tag;
-    btn.addEventListener("mousedown", (e) => {
-      // Mantem foco no input para nao perder fluxo de digitacao.
-      e.preventDefault();
-    });
-    btn.addEventListener("click", () => {
-      applyProductTagSuggestion(tag);
-    });
     elProductTagSuggestions.appendChild(btn);
   });
 
@@ -1591,6 +1696,10 @@ if (elNewProductTag) {
   });
   elNewProductTag.addEventListener("blur", () => {
     setTimeout(() => {
+      if (document.activeElement === elNewProductTag) return;
+      if (elProductTagSuggestions && document.activeElement && elProductTagSuggestions.contains(document.activeElement)) {
+        return;
+      }
       hideProductTagSuggestions();
     }, 120);
   });
@@ -1625,6 +1734,11 @@ if (elNewProductTag) {
     }
   });
 }
+if (elProductTagSuggestions) {
+  // Delegacao para capturar cliques em toda a linha da sugestao no UXP.
+  elProductTagSuggestions.addEventListener("mousedown", onProductTagSuggestionPointerEvent);
+  elProductTagSuggestions.addEventListener("click", onProductTagSuggestionPointerEvent);
+}
 
 // ============================================================
 //  SEÇÃO 12 — CRUD
@@ -1637,6 +1751,9 @@ function onSaveSub() {
   if (!profile) return;
   const sp = profile.subProfiles.find(s => s.id === editingSubId);
   if (!sp) return;
+  if (isSubProfileLocked(sp)) {
+    return;
+  }
 
   const { known, visible, productLayers } = readChips();
   const productTags = readProductTags();
@@ -1764,65 +1881,6 @@ function onNewProfile(groupIdOverride = null) {
   renderProfileList();
   openSubList(np.id);
   showStatus("Novo perfil criado.", "warning");
-}
-
-function getNextDuplicatedProfileLabel(sourceLabel) {
-  const baseLabel = (sourceLabel || "Perfil").toString().trim() || "Perfil";
-  const used = new Set(
-    profiles.map(p => (p.label || "").toLocaleLowerCase("pt-BR"))
-  );
-
-  const firstCandidate = `${baseLabel} (COPIA)`;
-  if (!used.has(firstCandidate.toLocaleLowerCase("pt-BR"))) {
-    return firstCandidate;
-  }
-
-  let n = 2;
-  while (true) {
-    const candidate = `${baseLabel} (COPIA ${n})`;
-    if (!used.has(candidate.toLocaleLowerCase("pt-BR"))) {
-      return candidate;
-    }
-    n += 1;
-  }
-}
-
-function cloneSubProfileForDuplicate(sp) {
-  const clone = JSON.parse(JSON.stringify(sp || {}));
-  clone.id = generateId();
-  migrateSubProfile(clone);
-  return clone;
-}
-
-function onDuplicateProfile(profileIdOverride = null) {
-  const sourceProfileId = profileIdOverride || activeProfileId;
-  if (!sourceProfileId) return;
-
-  ensureGroupStateSync();
-
-  const source = profiles.find(p => p.id === sourceProfileId);
-  if (!source) return;
-
-  const duplicate = JSON.parse(JSON.stringify(source));
-  duplicate.id = generateId();
-  duplicate.label = getNextDuplicatedProfileLabel(source.label);
-  duplicate.groupId = (source.groupId && getGroupById(source.groupId)) ? source.groupId : null;
-  duplicate.subProfiles = Array.isArray(source.subProfiles)
-    ? source.subProfiles.map(sp => cloneSubProfileForDuplicate(sp))
-    : [];
-
-  if (duplicate.subProfiles.length === 0) {
-    duplicate.subProfiles.push(defaultSubProfile("Padrao"));
-  }
-
-  insertProfileIntoGroup(duplicate, duplicate.groupId);
-  saveProfiles(profiles);
-
-  activeProfileId = duplicate.id;
-  activeGroupId = duplicate.groupId;
-
-  renderProfileList();
-  showStatus(`Perfil "${source.label}" duplicado.`, "success");
 }
 
 // --- Renomear perfil ---
@@ -2413,6 +2471,46 @@ function getBatchTagFilterValue() {
   return normalizeProductTagValue(elBatchExportTagFilter.value);
 }
 
+function normalizeVariantNameInputValue(value) {
+  return (value || "")
+    .toString()
+    .replace(/[\r\n\t]/g, " ")
+    .replace(/ {2,}/g, " ")
+    .toLocaleUpperCase("pt-BR");
+}
+
+function normalizeVariantNameValue(value) {
+  return normalizeVariantNameInputValue(value).trim();
+}
+
+function normalizeVariantNameToken(value) {
+  return normalizeVariantNameValue(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR");
+}
+
+function getBatchVariantNameFilterValue() {
+  if (!elBatchExportVariantFilter) return "";
+  return normalizeVariantNameValue(elBatchExportVariantFilter.value);
+}
+
+function hasSelectedBatchVariantNameFilter() {
+  const variantFilterValue = getBatchVariantNameFilterValue();
+  if (!variantFilterValue) return false;
+  return !!normalizeVariantNameToken(variantFilterValue);
+}
+
+function setBatchVariantListVisible(visible) {
+  if (!elBatchExportListWrap) return;
+  elBatchExportListWrap.style.display = visible ? "flex" : "none";
+}
+
+function setBatchFilterDropdownOpen(rowEl, isOpen) {
+  if (!rowEl) return;
+  rowEl.classList.toggle("dropdown-open", !!isOpen);
+}
+
 function getBatchTagPoolForSelectedGroup() {
   const selectedGroup = getSelectedBatchGroupOption();
   if (!selectedGroup) return [];
@@ -2436,12 +2534,278 @@ function getBatchTagPoolForSelectedGroup() {
   return tags.sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
 }
 
+function getBatchVariantNamePoolForSelectedGroup() {
+  const selectedGroup = getSelectedBatchGroupOption();
+  if (!selectedGroup) return [];
+
+  const tagFilter = getBatchTagFilterValue();
+  function collectVariantNames(requireRepeatedAcrossProfiles) {
+    const variantsByToken = new Map();
+
+    selectedGroup.profiles.forEach((profile) => {
+      const profileTokens = new Set();
+      (profile.subProfiles || [])
+        .filter((sp) => subProfileMatchesBatchTagFilter(sp, tagFilter))
+        .forEach((sp) => {
+          const label = normalizeVariantNameValue(sp.label || "Sem nome");
+          const token = normalizeVariantNameToken(label);
+          if (!token || profileTokens.has(token)) return;
+
+          profileTokens.add(token);
+          if (!variantsByToken.has(token)) {
+            variantsByToken.set(token, { label, profileIds: new Set() });
+          }
+          variantsByToken.get(token).profileIds.add(profile.id);
+        });
+    });
+
+    return Array.from(variantsByToken.values())
+      .filter((item) => !requireRepeatedAcrossProfiles || item.profileIds.size >= 2)
+      .map((item) => item.label)
+      .sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+  }
+
+  const repeatedNames = collectVariantNames(true);
+  if (!tagFilter || repeatedNames.length > 0) return repeatedNames;
+
+  // Com tag ativa, se nao houver nomes repetidos em 2+ perfis,
+  // exibe os nomes disponiveis para nao bloquear o subfiltro.
+  return collectVariantNames(false);
+}
+
 function hideBatchTagFilterSuggestions() {
   batchTagFilterSuggestionItems = [];
   batchTagFilterSuggestionIndex = -1;
+  setBatchFilterDropdownOpen(elBatchExportTagFilterRow, false);
   if (!elBatchExportTagSuggestions) return;
   elBatchExportTagSuggestions.style.display = "none";
   elBatchExportTagSuggestions.innerHTML = "";
+}
+
+function hideBatchVariantNameSuggestions() {
+  batchVariantNameSuggestionItems = [];
+  batchVariantNameSuggestionIndex = -1;
+  setBatchFilterDropdownOpen(elBatchExportVariantFilterRow, false);
+  if (!elBatchExportVariantSuggestions) return;
+  elBatchExportVariantSuggestions.style.display = "none";
+  elBatchExportVariantSuggestions.innerHTML = "";
+}
+
+function resolveBatchVariantNameSuggestionFromEvent(e) {
+  if (!elBatchExportVariantSuggestions) return "";
+
+  const rawTarget = e ? e.target : null;
+  const targetEl = rawTarget && rawTarget.nodeType === 1
+    ? rawTarget
+    : (rawTarget && rawTarget.parentElement ? rawTarget.parentElement : null);
+  const directButton = targetEl && typeof targetEl.closest === "function"
+    ? targetEl.closest(".product-tag-suggestion")
+    : null;
+  if (directButton && directButton.dataset && directButton.dataset.variantLabel) {
+    return directButton.dataset.variantLabel;
+  }
+
+  if (!e || typeof e.clientY !== "number") return "";
+  const containerRect = elBatchExportVariantSuggestions.getBoundingClientRect();
+  if (!containerRect || containerRect.height <= 0) return "";
+  if (e.clientY < containerRect.top || e.clientY > containerRect.bottom) return "";
+
+  const buttons = Array.from(
+    elBatchExportVariantSuggestions.querySelectorAll(".product-tag-suggestion")
+  );
+  if (buttons.length === 0) return "";
+
+  let closestButton = null;
+  let closestDistance = Number.POSITIVE_INFINITY;
+  buttons.forEach((btn) => {
+    const rect = btn.getBoundingClientRect();
+    const centerY = rect.top + (rect.height / 2);
+    const distance = Math.abs(e.clientY - centerY);
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      closestButton = btn;
+    }
+  });
+
+  return closestButton && closestButton.dataset
+    ? (closestButton.dataset.variantLabel || "")
+    : "";
+}
+
+function onBatchVariantNameSuggestionPointerEvent(e) {
+  if (!elBatchExportVariantSuggestions || elBatchExportVariantSuggestions.style.display === "none") return;
+  if (typeof e.button === "number" && e.button !== 0) return;
+  const variantLabel = resolveBatchVariantNameSuggestionFromEvent(e);
+  if (!variantLabel) return;
+  e.preventDefault();
+  e.stopPropagation();
+  applyBatchVariantNameSuggestion(variantLabel);
+}
+
+function applyBatchVariantNameSuggestion(variantLabel) {
+  if (!elBatchExportVariantFilter) return;
+  const normalizedValue = normalizeVariantNameValue(variantLabel);
+  if (!normalizedValue) return;
+  elBatchExportVariantFilter.value = normalizedValue;
+  hideBatchVariantNameSuggestions();
+  renderBatchVariantList();
+}
+
+function renderBatchVariantNameSuggestions() {
+  if (!elBatchExportVariantSuggestions) return;
+  elBatchExportVariantSuggestions.innerHTML = "";
+
+  if (batchVariantNameSuggestionItems.length === 0) {
+    setBatchFilterDropdownOpen(elBatchExportVariantFilterRow, false);
+    elBatchExportVariantSuggestions.style.display = "none";
+    return;
+  }
+
+  batchVariantNameSuggestionItems.forEach((label, idx) => {
+    const item = document.createElement("div");
+    item.className = idx === batchVariantNameSuggestionIndex
+      ? "product-tag-suggestion active"
+      : "product-tag-suggestion";
+    item.setAttribute("role", "button");
+    item.dataset.variantLabel = label;
+    item.textContent = label;
+    elBatchExportVariantSuggestions.appendChild(item);
+  });
+
+  setBatchFilterDropdownOpen(elBatchExportVariantFilterRow, true);
+  elBatchExportVariantSuggestions.style.display = "block";
+}
+
+function buildBatchVariantNameSuggestionItems(rawInput) {
+  const queryValue = normalizeVariantNameValue(rawInput);
+  const pool = getBatchVariantNamePoolForSelectedGroup();
+  if (!queryValue) return pool;
+  const queryToken = normalizeVariantNameToken(queryValue);
+  return pool
+    .filter((label) => normalizeVariantNameToken(label).startsWith(queryToken));
+}
+
+function updateBatchVariantNameSuggestions() {
+  if (!elBatchExportVariantFilter) return;
+  batchVariantNameSuggestionItems = buildBatchVariantNameSuggestionItems(elBatchExportVariantFilter.value);
+  batchVariantNameSuggestionIndex = -1;
+  renderBatchVariantNameSuggestions();
+}
+
+function selectBatchVariantNameSuggestionByIndex(nextIndex) {
+  const total = batchVariantNameSuggestionItems.length;
+  if (total === 0) return;
+  const normalized = ((nextIndex % total) + total) % total;
+  batchVariantNameSuggestionIndex = normalized;
+  renderBatchVariantNameSuggestions();
+}
+
+function swallowWheelEvent(e) {
+  if (!e) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+function onWheelScrollInsideContainer(e) {
+  if (!e || !e.currentTarget) return;
+  const container = e.currentTarget;
+  const deltaY = typeof e.deltaY === "number" ? e.deltaY : 0;
+  const deltaX = typeof e.deltaX === "number" ? e.deltaX : 0;
+  if (deltaY !== 0) container.scrollTop += deltaY;
+  if (deltaX !== 0) container.scrollLeft += deltaX;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
+function stopHostShortcutPropagation(e) {
+  if (!e) return;
+  if (e.key === "Tab") return;
+  if (typeof e.stopImmediatePropagation === "function") {
+    e.stopImmediatePropagation();
+  }
+  e.stopPropagation();
+}
+
+function isExportOverlayOpen() {
+  return !!(elExportOverlay && elExportOverlay.style.display === "flex");
+}
+
+function isBatchExportOverlayOpen() {
+  return !!(elBatchExportOverlay && elBatchExportOverlay.style.display === "flex");
+}
+
+function isAnyExportOverlayOpen() {
+  return isExportOverlayOpen() || isBatchExportOverlayOpen();
+}
+
+function isElementInsideOpenExportOverlay(element) {
+  if (!element || element.nodeType !== 1) return false;
+  if (isBatchExportOverlayOpen() && elBatchExportOverlay && elBatchExportOverlay.contains(element)) {
+    return true;
+  }
+  if (isExportOverlayOpen() && elExportOverlay && elExportOverlay.contains(element)) {
+    return true;
+  }
+  return false;
+}
+
+function isTextEntryElement(target) {
+  if (!target || target.nodeType !== 1) return false;
+  if (target.isContentEditable) return true;
+  const tag = (target.tagName || "").toUpperCase();
+  if (tag === "TEXTAREA") return true;
+  if (tag !== "INPUT") return false;
+  const type = (target.type || "text").toLowerCase();
+  return !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"].includes(type);
+}
+
+function trapHostShortcutsWhileExportOverlayOpen(e) {
+  if (!isAnyExportOverlayOpen()) return;
+  if (!e) return;
+
+  const activeEl = document.activeElement && document.activeElement.nodeType === 1
+    ? document.activeElement
+    : null;
+  const targetEl = e.target && e.target.nodeType === 1 ? e.target : null;
+  const insideOverlay = isElementInsideOpenExportOverlay(targetEl)
+    || isElementInsideOpenExportOverlay(activeEl);
+  const isTextEntry = isTextEntryElement(targetEl) || isTextEntryElement(activeEl);
+
+  if (!insideOverlay) {
+    e.preventDefault();
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    e.stopPropagation();
+    if (isBatchExportOverlayOpen() && lastExportTextInput && typeof lastExportTextInput.focus === "function") {
+      try { lastExportTextInput.focus(); } catch (_) {}
+    }
+    return;
+  }
+
+  // Em campo de texto, mantem o fluxo normal do input.
+  // O bloqueio de atalhos nessa situacao ja acontece nos listeners do proprio input.
+  if (isTextEntry) {
+    return;
+  }
+
+  if (e.key === "Tab") {
+    if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+    e.stopPropagation();
+    return;
+  }
+
+  if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+  e.stopPropagation();
+  const allowsModalControls = e.key === "Enter"
+    || e.key === "Escape"
+    || e.key === " "
+    || e.key === "Spacebar"
+    || e.key === "ArrowDown"
+    || e.key === "ArrowUp"
+    || e.key === "ArrowLeft"
+    || e.key === "ArrowRight";
+  if (e.type === "keydown" && !allowsModalControls) {
+    e.preventDefault();
+  }
 }
 
 function resolveBatchTagFilterSuggestionFromEvent(e) {
@@ -2497,6 +2861,30 @@ function onBatchTagFilterSuggestionPointerEvent(e) {
   applyBatchTagFilterSuggestion(tagValue);
 }
 
+function focusBatchVariantFilterAndShowSuggestions() {
+  if (!elBatchExportVariantFilter) {
+    updateBatchVariantNameSuggestions();
+    return;
+  }
+
+  const focusAndRender = () => {
+    if (!isBatchExportOverlayOpen()) return;
+    lastExportTextInput = elBatchExportVariantFilter;
+    try {
+      elBatchExportVariantFilter.focus();
+    } catch (_) {}
+    updateBatchVariantNameSuggestions();
+  };
+
+  // Executa agora e no proximo frame para cobrir timings diferentes do host UXP.
+  focusAndRender();
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(focusAndRender);
+  } else {
+    setTimeout(focusAndRender, 0);
+  }
+}
+
 function applyBatchTagFilterSuggestion(tagValue) {
   if (!elBatchExportTagFilter) return;
   const normalizedTag = normalizeProductTagValue(tagValue);
@@ -2504,7 +2892,11 @@ function applyBatchTagFilterSuggestion(tagValue) {
   elBatchExportTagFilter.value = normalizedTag;
   setBatchTagFilterError("");
   hideBatchTagFilterSuggestions();
+  if (elBatchExportVariantFilter) {
+    elBatchExportVariantFilter.value = "";
+  }
   renderBatchVariantList();
+  focusBatchVariantFilterAndShowSuggestions();
 }
 
 function renderBatchTagFilterSuggestions() {
@@ -2512,22 +2904,64 @@ function renderBatchTagFilterSuggestions() {
   elBatchExportTagSuggestions.innerHTML = "";
 
   if (batchTagFilterSuggestionItems.length === 0) {
+    setBatchFilterDropdownOpen(elBatchExportTagFilterRow, false);
     elBatchExportTagSuggestions.style.display = "none";
     return;
   }
 
   batchTagFilterSuggestionItems.forEach((tag, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = idx === batchTagFilterSuggestionIndex
+    const item = document.createElement("div");
+    item.className = idx === batchTagFilterSuggestionIndex
       ? "product-tag-suggestion active"
       : "product-tag-suggestion";
-    btn.dataset.tag = tag;
-    btn.textContent = tag;
-    elBatchExportTagSuggestions.appendChild(btn);
+    item.setAttribute("role", "button");
+    item.dataset.tag = tag;
+    item.textContent = tag;
+    elBatchExportTagSuggestions.appendChild(item);
   });
 
+  setBatchFilterDropdownOpen(elBatchExportTagFilterRow, true);
   elBatchExportTagSuggestions.style.display = "block";
+  collapseBatchTagFilterSelectionIfActive();
+}
+
+function keepBatchTagFilterFocusedAfterSuggestionRender() {
+  if (!elBatchExportTagFilter) return;
+
+  // Se o foco saiu para a lista, traz de volta sem selecionar o texto.
+  const restore = () => {
+    if (!isBatchExportOverlayOpen()) return;
+    const activeEl = document.activeElement;
+    if (activeEl === elBatchExportTagFilter) return;
+    try {
+      elBatchExportTagFilter.focus();
+      if (typeof elBatchExportTagFilter.setSelectionRange === "function") {
+        const pos = (elBatchExportTagFilter.value || "").length;
+        elBatchExportTagFilter.setSelectionRange(pos, pos);
+      }
+    } catch (_) {}
+  };
+
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(restore);
+  } else {
+    setTimeout(restore, 0);
+  }
+}
+
+function collapseBatchTagFilterSelectionIfActive() {
+  if (!elBatchExportTagFilter) return;
+  if (document.activeElement !== elBatchExportTagFilter) return;
+  const start = elBatchExportTagFilter.selectionStart;
+  const end = elBatchExportTagFilter.selectionEnd;
+  if (typeof start === "number" && typeof end === "number" && start !== end) {
+    try {
+      const pos = elBatchExportTagFilter.value.length;
+      if (typeof elBatchExportTagFilter.setSelectionRange === "function") {
+        elBatchExportTagFilter.setSelectionRange(pos, pos);
+      }
+    } catch (_) {}
+  }
 }
 
 function buildBatchTagFilterSuggestionItems(rawInput) {
@@ -2536,7 +2970,7 @@ function buildBatchTagFilterSuggestionItems(rawInput) {
   if (!query) return [];
   const queryKey = query.toLocaleLowerCase("pt-BR");
   return pool
-    .filter(tag => tag.toLocaleLowerCase("pt-BR").startsWith(queryKey))
+    .filter(tag => tag.toLocaleLowerCase("pt-BR").includes(queryKey))
     .slice(0, 10);
 }
 
@@ -2565,6 +2999,14 @@ function subProfileMatchesBatchTagFilter(sp, normalizedFilter) {
   return tagList.some(tag => tag.toLocaleLowerCase("pt-BR").startsWith(filterKey));
 }
 
+function subProfileMatchesBatchVariantNameFilter(sp, normalizedVariantFilter) {
+  if (!normalizedVariantFilter) return true;
+  const currentToken = normalizeVariantNameToken(sp && sp.label ? sp.label : "");
+  const filterToken = normalizeVariantNameToken(normalizedVariantFilter);
+  if (!filterToken) return true;
+  return currentToken === filterToken;
+}
+
 function updateBatchSummary() {
   if (!elBatchExportSummary) return;
   const selectedGroup = getSelectedBatchGroupOption();
@@ -2576,8 +3018,13 @@ function updateBatchSummary() {
   const totalNames = batchVariantGroups.length;
   if (totalNames === 0) {
     const currentTagFilter = getBatchTagFilterValue();
-    if (currentTagFilter) {
+    const currentVariantFilter = getBatchVariantNameFilterValue();
+    if (currentTagFilter && currentVariantFilter) {
+      elBatchExportSummary.textContent = `Grupo "${selectedGroup.label}" sem variantes com a tag "${currentTagFilter}" e nome "${currentVariantFilter}".`;
+    } else if (currentTagFilter) {
       elBatchExportSummary.textContent = `Grupo "${selectedGroup.label}" sem variantes com a tag "${currentTagFilter}".`;
+    } else if (currentVariantFilter) {
+      elBatchExportSummary.textContent = `Grupo "${selectedGroup.label}" sem variantes com o nome "${currentVariantFilter}".`;
     } else {
       elBatchExportSummary.textContent = `Grupo "${selectedGroup.label}" sem variantes para exportacao.`;
     }
@@ -2646,6 +3093,7 @@ function buildBatchVariantGroupsForSelectedGroup() {
   const selectedGroup = getSelectedBatchGroupOption();
   const list = [];
   const tagFilter = getBatchTagFilterValue();
+  const variantNameFilter = getBatchVariantNameFilterValue();
 
   if (!selectedGroup) {
     batchVariantGroups = [];
@@ -2655,6 +3103,7 @@ function buildBatchVariantGroupsForSelectedGroup() {
   selectedGroup.profiles.forEach(profile => {
     const sortedSubs = (profile.subProfiles || [])
       .filter(sp => subProfileMatchesBatchTagFilter(sp, tagFilter))
+      .filter(sp => subProfileMatchesBatchVariantNameFilter(sp, variantNameFilter))
       .sort((a, b) =>
         (a.label || "").localeCompare((b.label || ""), "pt-BR", { sensitivity: "base" })
       );
@@ -2673,6 +3122,34 @@ function buildBatchVariantGroupsForSelectedGroup() {
   batchVariantGroups = list;
 }
 
+function buildBatchSelectAllRow() {
+  const row = document.createElement("label");
+  row.className = "export-check-row batch-variant-row batch-select-all-row";
+
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = false;
+  cb.dataset.role = "batch-select-all";
+
+  const labelDiv = document.createElement("div");
+  labelDiv.className = "export-check-label";
+
+  const nameEl = document.createElement("div");
+  nameEl.className = "export-check-name";
+  nameEl.textContent = "Selecionar tudo";
+
+  labelDiv.appendChild(nameEl);
+  row.appendChild(cb);
+  row.appendChild(labelDiv);
+
+  cb.addEventListener("change", () => {
+    cb.indeterminate = false;
+    setBatchSelection(cb.checked);
+  });
+
+  return row;
+}
+
 function buildBatchVariantRow(item) {
   const row = document.createElement("label");
   row.className = "export-check-row batch-variant-row";
@@ -2687,20 +3164,55 @@ function buildBatchVariantRow(item) {
 
   const nameEl = document.createElement("div");
   nameEl.className = "export-check-name";
-  nameEl.textContent = item.label;
+  // Visual do modal: mostrar perfil na lista; exportacao continua baseada na variante real.
+  nameEl.textContent = (item.profileLabel || "Perfil").toString().trim() || "Perfil";
 
   labelDiv.appendChild(nameEl);
 
   row.appendChild(cb);
   row.appendChild(labelDiv);
 
-  cb.addEventListener("change", updateBatchSummary);
+  cb.addEventListener("change", () => {
+    syncBatchSelectAllCheckboxState();
+    updateBatchSummary();
+  });
   return row;
+}
+
+function syncBatchSelectAllCheckboxState() {
+  if (!elBatchExportProfileList) return;
+
+  const masterCheckbox = elBatchExportProfileList.querySelector("input[type='checkbox'][data-role='batch-select-all']");
+  if (!masterCheckbox) return;
+
+  const variantCheckboxes = Array.from(
+    elBatchExportProfileList.querySelectorAll("input[type='checkbox'][data-variant-key]")
+  );
+  if (variantCheckboxes.length === 0) {
+    masterCheckbox.checked = false;
+    masterCheckbox.indeterminate = false;
+    masterCheckbox.disabled = true;
+    return;
+  }
+
+  const checkedCount = variantCheckboxes.filter(cb => cb.checked).length;
+  masterCheckbox.disabled = false;
+  masterCheckbox.checked = checkedCount === variantCheckboxes.length;
+  masterCheckbox.indeterminate = checkedCount > 0 && checkedCount < variantCheckboxes.length;
 }
 
 function renderBatchVariantList() {
   if (!elBatchExportProfileList) return;
-  const previousKeys = getCheckedBatchVariantKeys();
+  const shouldShowVariantList = hasSelectedBatchVariantNameFilter();
+  if (!shouldShowVariantList) {
+    setBatchVariantListVisible(false);
+    batchVariantGroups = [];
+    elBatchExportProfileList.innerHTML = "";
+    updateBatchSummary();
+    return;
+  }
+
+  setBatchVariantListVisible(true);
   elBatchExportProfileList.innerHTML = "";
   buildBatchVariantGroupsForSelectedGroup();
 
@@ -2708,8 +3220,13 @@ function renderBatchVariantList() {
     const empty = document.createElement("div");
     empty.className = "batch-profile-empty";
     const currentTagFilter = getBatchTagFilterValue();
-    if (currentTagFilter) {
+    const currentVariantFilter = getBatchVariantNameFilterValue();
+    if (currentTagFilter && currentVariantFilter) {
+      empty.textContent = `Nenhuma variante encontrada com a tag "${currentTagFilter}" e nome "${currentVariantFilter}".`;
+    } else if (currentTagFilter) {
       empty.textContent = `Nenhuma variante encontrada com a tag "${currentTagFilter}".`;
+    } else if (currentVariantFilter) {
+      empty.textContent = `Nenhuma variante encontrada com o nome "${currentVariantFilter}".`;
     } else {
       empty.textContent = "Nenhuma variante encontrada para este grupo.";
     }
@@ -2718,31 +3235,29 @@ function renderBatchVariantList() {
     return;
   }
 
-  let currentProfileId = null;
-  batchVariantGroups.forEach(item => {
-    if (item.profileId !== currentProfileId) {
-      currentProfileId = item.profileId;
-      const profileHeader = document.createElement("div");
-      profileHeader.className = "batch-profile-row";
-      profileHeader.textContent = item.profileLabel || "Perfil";
-      elBatchExportProfileList.appendChild(profileHeader);
-    }
+  elBatchExportProfileList.appendChild(buildBatchSelectAllRow());
 
+  batchVariantGroups.forEach(item => {
     const row = buildBatchVariantRow(item);
-    const checkbox = row.querySelector("input[type='checkbox'][data-variant-key]");
-    if (checkbox && previousKeys.has(item.key)) checkbox.checked = true;
     elBatchExportProfileList.appendChild(row);
   });
 
+  // Garantir que nenhum checkbox venha marcado por padrao.
+  setBatchSelection(false);
+  syncBatchSelectAllCheckboxState();
   updateBatchSummary();
 }
 
 function showBatchExportOverlay() {
   if (!elBatchExportOverlay || !elBatchExportProfileList) return;
   elBatchExportProfileList.innerHTML = "";
+  setBatchVariantListVisible(false);
+  lastExportTextInput = null;
   setBatchTagFilterError("");
   if (elBatchExportTagFilter) elBatchExportTagFilter.value = "";
+  if (elBatchExportVariantFilter) elBatchExportVariantFilter.value = "";
   hideBatchTagFilterSuggestions();
+  hideBatchVariantNameSuggestions();
   buildBatchGroupOptions();
   const selectedGroup = getSelectedBatchGroupOption();
   if (!selectedGroup) {
@@ -2757,6 +3272,7 @@ function showBatchExportOverlay() {
 function hideBatchExportOverlay() {
   if (elBatchExportOverlay) elBatchExportOverlay.style.display = "none";
   hideBatchTagFilterSuggestions();
+  hideBatchVariantNameSuggestions();
   if (!elExportOverlay || elExportOverlay.style.display !== "flex") {
     document.body.classList.remove("export-open");
   }
@@ -2766,6 +3282,7 @@ function setBatchSelection(checked) {
   if (!elBatchExportProfileList) return;
   const checkboxes = elBatchExportProfileList.querySelectorAll("input[type='checkbox'][data-variant-key]");
   checkboxes.forEach(cb => { cb.checked = checked; });
+  syncBatchSelectAllCheckboxState();
   updateBatchSummary();
 }
 
@@ -3149,13 +3666,28 @@ if (elBtnBatchSelectAll) elBtnBatchSelectAll.addEventListener("click", () => set
 if (elBtnBatchClearAll) elBtnBatchClearAll.addEventListener("click", () => setBatchSelection(false));
 if (elBatchExportTagFilter) {
   elBatchExportTagFilter.addEventListener("input", () => {
+    const caret = typeof elBatchExportTagFilter.selectionStart === "number"
+      ? elBatchExportTagFilter.selectionStart
+      : (elBatchExportTagFilter.value || "").length;
+
     elBatchExportTagFilter.value = normalizeProductTagInputValue(elBatchExportTagFilter.value);
+    const safePos = Math.min(caret, elBatchExportTagFilter.value.length);
+    if (typeof elBatchExportTagFilter.setSelectionRange === "function") {
+      try { elBatchExportTagFilter.setSelectionRange(safePos, safePos); } catch (_) {}
+    }
+
     setBatchTagFilterError("");
     updateBatchTagFilterSuggestions();
-    renderBatchVariantList();
+    keepBatchTagFilterFocusedAfterSuggestionRender();
+    collapseBatchTagFilterSelectionIfActive();
+    hideBatchVariantNameSuggestions();
   });
   elBatchExportTagFilter.addEventListener("focus", () => {
-    updateBatchTagFilterSuggestions();
+    lastExportTextInput = elBatchExportTagFilter;
+    hideBatchVariantNameSuggestions();
+    if ((elBatchExportTagFilter.value || "").length > 0) {
+      updateBatchTagFilterSuggestions();
+    }
   });
   elBatchExportTagFilter.addEventListener("blur", () => {
     setTimeout(() => {
@@ -3163,12 +3695,22 @@ if (elBatchExportTagFilter) {
       if (elBatchExportTagSuggestions && document.activeElement && elBatchExportTagSuggestions.contains(document.activeElement)) {
         return;
       }
-      elBatchExportTagFilter.value = normalizeProductTagValue(elBatchExportTagFilter.value);
+      const hasText = (elBatchExportTagFilter.value || "").length > 0;
+      const hasSuggestions = Array.isArray(batchTagFilterSuggestionItems) && batchTagFilterSuggestionItems.length > 0;
+      if (hasText && hasSuggestions) return;
+      const normalizedTag = normalizeProductTagValue(elBatchExportTagFilter.value);
+      elBatchExportTagFilter.value = normalizedTag;
       renderBatchVariantList();
       hideBatchTagFilterSuggestions();
+      if (normalizedTag && document.activeElement === elBatchExportVariantFilter) {
+        updateBatchVariantNameSuggestions();
+      } else {
+        hideBatchVariantNameSuggestions();
+      }
     }, 120);
   });
   elBatchExportTagFilter.addEventListener("keydown", (e) => {
+    stopHostShortcutPropagation(e);
     if (e.key === "ArrowDown") {
       if (batchTagFilterSuggestionItems.length === 0) {
         updateBatchTagFilterSuggestions();
@@ -3202,11 +3744,81 @@ if (elBatchExportTagFilter) {
       }
     }
   });
+  elBatchExportTagFilter.addEventListener("keypress", stopHostShortcutPropagation);
+  elBatchExportTagFilter.addEventListener("keyup", stopHostShortcutPropagation);
+}
+if (elBatchExportVariantFilter) {
+  elBatchExportVariantFilter.addEventListener("input", () => {
+    elBatchExportVariantFilter.value = normalizeVariantNameInputValue(elBatchExportVariantFilter.value);
+    hideBatchTagFilterSuggestions();
+    updateBatchVariantNameSuggestions();
+    renderBatchVariantList();
+  });
+  elBatchExportVariantFilter.addEventListener("focus", () => {
+    lastExportTextInput = elBatchExportVariantFilter;
+    hideBatchTagFilterSuggestions();
+    updateBatchVariantNameSuggestions();
+  });
+  elBatchExportVariantFilter.addEventListener("blur", () => {
+    setTimeout(() => {
+      if (document.activeElement === elBatchExportVariantFilter) return;
+      if (elBatchExportVariantSuggestions && document.activeElement && elBatchExportVariantSuggestions.contains(document.activeElement)) {
+        return;
+      }
+      elBatchExportVariantFilter.value = normalizeVariantNameValue(elBatchExportVariantFilter.value);
+      renderBatchVariantList();
+      hideBatchVariantNameSuggestions();
+    }, 120);
+  });
+  elBatchExportVariantFilter.addEventListener("keydown", (e) => {
+    stopHostShortcutPropagation(e);
+    if (e.key === "ArrowDown") {
+      if (batchVariantNameSuggestionItems.length === 0) {
+        updateBatchVariantNameSuggestions();
+      }
+      if (batchVariantNameSuggestionItems.length === 0) return;
+      e.preventDefault();
+      const next = batchVariantNameSuggestionIndex < 0 ? 0 : batchVariantNameSuggestionIndex + 1;
+      selectBatchVariantNameSuggestionByIndex(next);
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      if (batchVariantNameSuggestionItems.length === 0) {
+        updateBatchVariantNameSuggestions();
+      }
+      if (batchVariantNameSuggestionItems.length === 0) return;
+      e.preventDefault();
+      const next = batchVariantNameSuggestionIndex < 0
+        ? batchVariantNameSuggestionItems.length - 1
+        : batchVariantNameSuggestionIndex - 1;
+      selectBatchVariantNameSuggestionByIndex(next);
+      return;
+    }
+    if (e.key === "Escape") {
+      hideBatchVariantNameSuggestions();
+      return;
+    }
+    if (e.key === "Enter") {
+      if (batchVariantNameSuggestionIndex >= 0 && batchVariantNameSuggestionItems[batchVariantNameSuggestionIndex]) {
+        e.preventDefault();
+        applyBatchVariantNameSuggestion(batchVariantNameSuggestionItems[batchVariantNameSuggestionIndex]);
+      }
+    }
+  });
+  elBatchExportVariantFilter.addEventListener("keypress", stopHostShortcutPropagation);
+  elBatchExportVariantFilter.addEventListener("keyup", stopHostShortcutPropagation);
 }
 if (elBatchExportTagSuggestions) {
   // Delegacao para capturar cliques em toda a linha da sugestao no UXP.
   elBatchExportTagSuggestions.addEventListener("mousedown", onBatchTagFilterSuggestionPointerEvent);
   elBatchExportTagSuggestions.addEventListener("click", onBatchTagFilterSuggestionPointerEvent);
+  elBatchExportTagSuggestions.addEventListener("wheel", onWheelScrollInsideContainer, { passive: false });
+}
+if (elBatchExportVariantSuggestions) {
+  // Delegacao para capturar cliques em toda a linha da sugestao no UXP.
+  elBatchExportVariantSuggestions.addEventListener("mousedown", onBatchVariantNameSuggestionPointerEvent);
+  elBatchExportVariantSuggestions.addEventListener("click", onBatchVariantNameSuggestionPointerEvent);
+  elBatchExportVariantSuggestions.addEventListener("wheel", onWheelScrollInsideContainer, { passive: false });
 }
 if (elBtnConfirmCancel) elBtnConfirmCancel.addEventListener("click", () => resolveDeleteConfirmation(false));
 if (elBtnConfirmDelete) elBtnConfirmDelete.addEventListener("click", () => resolveDeleteConfirmation(true));
@@ -3216,9 +3828,19 @@ if (elConfirmOverlay) {
   });
 }
 if (elBatchExportOverlay) {
+  elBatchExportOverlay.addEventListener("wheel", swallowWheelEvent, { passive: false });
   elBatchExportOverlay.addEventListener("click", (e) => {
     if (e.target === elBatchExportOverlay) hideBatchExportOverlay();
   });
+}
+if (elExportOverlay) {
+  elExportOverlay.addEventListener("wheel", swallowWheelEvent, { passive: false });
+}
+if (elBatchExportProfileList) {
+  elBatchExportProfileList.addEventListener("wheel", onWheelScrollInsideContainer, { passive: false });
+}
+if (elExportCheckList) {
+  elExportCheckList.addEventListener("wheel", onWheelScrollInsideContainer, { passive: false });
 }
 
 elBtnExportSelected.addEventListener("click", async () => {
@@ -3382,6 +4004,11 @@ document.addEventListener("wheel", (e) => {
     e.stopPropagation();
   }
 }, { capture: true });
+
+// Enquanto os modais de exportacao estiverem abertos, evita atalhos do host.
+document.addEventListener("keydown", trapHostShortcutsWhileExportOverlayOpen, { capture: true });
+document.addEventListener("keypress", trapHostShortcutsWhileExportOverlayOpen, { capture: true });
+document.addEventListener("keyup", trapHostShortcutsWhileExportOverlayOpen, { capture: true });
 
 renderProfileList();
 showView("list");

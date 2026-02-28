@@ -55,6 +55,9 @@
         <button class="btn-back" id="btnBackToSubs" title="Voltar"></button>
         <!-- <span class="config-header-title" id="configTitle">Configuracoes</span> -->
       </div>
+      <div class="config-lock-banner" id="configLockBanner" style="display:none;">
+        Variante bloqueada. Desbloqueie na lista de variantes para editar.
+      </div>
 
       <div class="config-page">
         <div class="config-block">
@@ -216,6 +219,11 @@
           <input type="text" id="batchExportTagFilter" placeholder="Ex: LATA GRANDE" spellcheck="false" />
           <div class="batch-export-name-error" id="batchExportNameError"></div>
           <div class="product-tag-suggestions" id="batchExportTagSuggestions" style="display:none;"></div>
+        </div>
+        <div class="batch-export-filter-row">
+          <label for="batchExportVariantFilter">Subfiltro por nome da variante</label>
+          <input type="text" id="batchExportVariantFilter" placeholder="Ex: LATA GRANDE" spellcheck="false" />
+          <div class="product-tag-suggestions" id="batchExportVariantSuggestions" style="display:none;"></div>
         </div>
         <div class="batch-export-toolbar-actions">
           <button class="btn btn-secondary" id="btnBatchSelectAll">Selecionar Variantes</button>
